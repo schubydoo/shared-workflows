@@ -5,7 +5,9 @@ name: Guard test
 #
 # - guard self-test: no model and no secret, on every PR. The resolve step's own guard
 #   self-test, three broken guards that must fail it, the pin check, and the CLI versions
-#   that the pins install (with a hash of the action's tag-mode tool list).
+#   that the pins install (with a hash of the action's tag-mode tool list). It also runs
+#   `npm ci --dry-run` on .github/claude-review, so a lock file that is out of sync with
+#   package.json fails the PR and not the review job of every caller after the merge.
 # - guard headless: a model makes each call in .github/guard-test/calls.json against each
 #   pinned CLI version. It runs only when the PR changes the review workflow, its CLI pin or
 #   this test, and it fails when it must run and has no credential. It uses API credits
@@ -47,6 +49,12 @@ jobs:
         run: bash .github/guard-test/selftest.sh .github/workflows/claude-review.yml
       - name: Read the pinned CLI versions
         run: bash .github/guard-test/versions.sh .github/workflows/claude-review.yml .github/claude-review/package.json
+      # The review job installs the CLI with `npm ci`, which stops when package-lock.json is out
+      # of sync with package.json. Renovate can write such a lock file: its npm cooldown runs npm
+      # with --before, and npm then leaves out an optional platform package that was published
+      # after the cutoff, with no warning. --dry-run checks the lock file and installs nothing.
+      - name: Check that the CLI lock file installs with npm ci
+        run: npm ci --prefix .github/claude-review --dry-run --no-fund --no-audit --ignore-scripts
 
   headless:
     name: guard headless

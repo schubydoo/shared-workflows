@@ -161,6 +161,9 @@ The `guard self-test` job needs no model and no secret, and it runs on every pul
 - It runs the pin check on a matching commit and on five kinds of drift.
 - It reads the CLI version that each pin installs. If the action's tag-mode tool list
   changed, it fails, because a tool that the action adds by itself is not in the deny list.
+- It runs `npm ci --dry-run` on `.github/claude-review/`. If the lock file is out of sync with
+  `package.json`, it fails. Renovate can write such a lock file, because its npm cooldown can
+  leave out an optional platform package without a warning.
 
 The `guard headless` job has work only on some pull requests: those that change
 `claude-review.yml`, the CLI pin in `.github/claude-review/`, or the test itself. On other pull
