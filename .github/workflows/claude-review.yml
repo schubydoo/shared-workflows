@@ -826,8 +826,9 @@ jobs:
           PR: ${{ steps.resolve.outputs.pr }}
         run: |
           set -euo pipefail
-          SHA=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}" --jq '.head.sha') || SHA=""
-          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          OUT=$(gh api "repos/${GITHUB_REPOSITORY}/pulls/${PR}" --jq '"\(.head.sha) \(.state)"') || OUT=""
+          echo "sha=${OUT%% *}" >> "$GITHUB_OUTPUT"
+          echo "state=${OUT#* }" >> "$GITHUB_OUTPUT"
 
       - name: Fail if nothing was posted
         # A green job must mean a posted review: count what the reviewer added, check the result
@@ -941,6 +942,9 @@ jobs:
           REVIEWER_RE: ${{ steps.resolve.outputs.reviewer_re }}
           # The PR head checkout: pr-head on api, the workspace root on oauth and after a fallback.
           HEAD_DIR: ${{ (steps.cfg.outputs.mode == 'api' && steps.review-api.outputs.fallback != 'true') && format('{0}/pr-head', github.workspace) || github.workspace }}
+          PR_HEAD_DIR: ${{ format('{0}/pr-head', github.workspace) }}
+          # open or closed (a merged PR is closed), read right after the review.
+          PR_STATE: ${{ steps.after.outputs.state }}
         run: |
           set -euo pipefail
           # A failed read fails as unverified, never as drift.
@@ -962,6 +966,10 @@ jobs:
             echo "::error::the review is advisory and must only COMMENT. Read this run's log before you trust any Claude review on this PR."
             exit 1
           fi
+          [ -n "$PR_STATE" ] || unverified "reading the PR's state right after the review"
+          # On a closed or merged PR, the oauth action does not check the PR head out over the
+          # workspace root, which stays on the base branch. The review read pr-head, so check that.
+          [ "$PR_STATE" = open ] || HEAD_DIR=$PR_HEAD_DIR
           # Ignore any fsmonitor or hooks setting that PR content may have left.
           HEAD_NOW=$(git -c core.fsmonitor=false -c core.hooksPath=/dev/null -C "$HEAD_DIR" rev-parse HEAD 2>/dev/null) || HEAD_NOW="?"
           [ "$HEAD_NOW" != "?" ] || unverified "reading the workspace checkout"
