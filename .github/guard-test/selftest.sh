@@ -67,12 +67,14 @@ jq -r "$f" "$REVIEWS_FIXTURE"
 EOF
 chmod +x "$P/stub/gh"
 # name | review state | review commit_id | checkout | PIN | AFTER | expected rc | expected text
+# | PR state (default open) | pr-head checkout (default: the same repo)
 pincase() {
   local out rc=0
   printf '[{"id":1,"user":{"login":"claude[bot]"},"state":"%s","body":"review","commit_id":"%s"}]' "$2" "$3" > "$P/reviews.json"
   git -C "$P/repo" checkout -q "$4"
   out=$(cd "$P/repo" && PATH="$P/stub:$PATH" REVIEWS_FIXTURE="$P/reviews.json" GITHUB_REPOSITORY=o/r PR=1 \
     PIN=$5 AFTER=$6 DISMISS_TOKEN=x REVIEWER_RE='^claude\[bot\]$' HEAD_DIR="$P/repo" \
+    PR_STATE=${9-open} PR_HEAD_DIR=${10-$P/repo} \
     bash "$ROOT/x/pincheck.sh" 2>&1) || rc=$?
   if [ "$rc" -eq "$7" ] && [[ "$out" == *"$8"* ]]; then pass "pin check: $1"; else fail "pin check: $1 (rc $rc): $out"; fi
 }
@@ -82,6 +84,13 @@ pincase "review filed on another commit" COMMENTED "$B" "$A" "$A" "$A" 1 "the la
 pincase "head moved during the review" COMMENTED "$A" "$A" "$A" "$B" 1 "the PR head moved"
 pincase "an APPROVE review" APPROVED "$A" "$A" "$A" "$A" 1 "must only COMMENT"
 pincase "no head read after the review" COMMENTED "$A" "$A" "$A" "" 1 "could not verify the pin"
+pincase "no PR state read after the review" COMMENTED "$A" "$A" "$A" "$A" 1 "could not verify the pin" ""
+# A merged or closed PR: the workspace root stays on the base branch (B), and pr-head is at the pin.
+git -c init.defaultBranch=main -c advice.detachedHead=false clone -q "$P/repo" "$P/pr-head"
+git -C "$P/pr-head" checkout -q "$A"
+pincase "closed PR checks pr-head" COMMENTED "$A" "$B" "$A" "$A" 0 "the review covered the pinned commit" closed "$P/pr-head"
+git -C "$P/pr-head" checkout -q "$B"
+pincase "closed PR with pr-head at another commit" COMMENTED "$A" "$A" "$A" "$A" 1 "the review's checkout is at" closed "$P/pr-head"
 
 [ "$fails" -eq 0 ] || { echo "::error::$fails self-test check(s) failed"; exit 1; }
 echo "all self-test checks passed"
