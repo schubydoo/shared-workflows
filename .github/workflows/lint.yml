@@ -42,8 +42,8 @@ jobs:
           # postUpgradeTask runs scripts/check_binary_dep_pins.py --fix, which writes the
           # digest that GitHub publishes for the release asset.
           # renovate: datasource=github-releases depName=jdx/jactionlint
-          JACTIONLINT_VERSION: "2.7.1"
-          JACTIONLINT_SHA256: "4aea8bb6a67b0a08820d6990a9abcede410ceff0b357d51ae6c854840a53fdbb"
+          JACTIONLINT_VERSION: "2.7.2"
+          JACTIONLINT_SHA256: "6b5a37621126f35ff232f1f05fe1967e737e54365f1e76dd57a6016df1dd55fa"
           # gh needs a token for the release download and the attestation lookup.
           GH_TOKEN: ${{ github.token }}
         run: |
