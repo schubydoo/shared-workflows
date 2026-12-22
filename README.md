@@ -76,8 +76,8 @@ Every review uses the same settings, set in the workflow:
 
 | Setting | Value |
 | --- | --- |
-| Model | `claude-opus-5-5` (`REVIEW_MODEL`) |
-| Output style | `simple-english:simple-english` (the plugin is pinned by SHA) |
+| Model | `claude-opus-5-6` (`REVIEW_MODEL`) |
+| Output style | `Concise` (built into Claude Code) |
 | Timeout | 30 minutes |
 | Runner | `ubuntu-latest` |
 | Comments kept out of Claude's context | `greptile-apps[bot]`, `codecov[bot]` |

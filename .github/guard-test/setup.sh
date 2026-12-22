@@ -20,7 +20,7 @@ chmod +x "$R/stub/sudo"
 (cd "$W" && PATH="$R/stub:$PATH" GUARD_TEST_ETC="$R/etc-claude-code" \
   RUNNER_TEMP="$T" GITHUB_WORKSPACE="$W" GITHUB_REPOSITORY=testowner/testrepo \
   GITHUB_OUTPUT="$R/out.txt" COMMENT_PR=1 COMMENT_BODY='@claude review' \
-  REVIEW_OUTPUT_STYLE='' AUTH=oauth REVIEW_PLUGIN_PATH=claude-review-plugin REVIEW_APP_SLUG='' \
+  REVIEW_OUTPUT_STYLE='' AUTH=oauth REVIEW_APP_SLUG='' \
   bash "$RESOLVE")
 [ -s "$R/etc-claude-code/managed-settings.json" ] \
   || { echo "::error::the resolve step wrote no managed settings into the stub folder"; exit 1; }
