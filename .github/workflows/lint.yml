@@ -4,7 +4,7 @@ name: Lint
 # `paths:` filter: the run takes seconds, and a paths-filtered check that is also
 # required hangs a non-workflow PR at "Expected — waiting for status".
 #
-# jactionlint (a fork of actionlint) does both jobs in one run, with its default profile:
+# arbitre (a fork of actionlint) does both jobs in one run, with its default profile:
 # - the actionlint checks: YAML schema, `${{ }}` expression types, and (through
 #   shellcheck) the shell in every `run:` block.
 # - the zizmor audits: the security checks. ENFORCING here, unlike the advisory copies in
@@ -27,37 +27,37 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  jactionlint:
-    name: jactionlint
+  arbitre:
+    name: arbitre
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install jactionlint (version, sha256 and attestation pinned)
+      - name: Install arbitre (version, sha256 and attestation pinned)
         env:
           # Keep the annotation directly above the VERSION line: the Renovate preset regex
           # reads them as a pair. Renovate cannot bump the SHA256 line itself. Its
           # postUpgradeTask runs scripts/check_binary_dep_pins.py --fix, which writes the
           # digest that GitHub publishes for the release asset.
-          # renovate: datasource=github-releases depName=jdx/jactionlint
-          JACTIONLINT_VERSION: "2.7.2"
-          JACTIONLINT_SHA256: "6b5a37621126f35ff232f1f05fe1967e737e54365f1e76dd57a6016df1dd55fa"
+          # renovate: datasource=github-releases depName=jdx/arbitre
+          ARBITRE_VERSION: "3.1.0"
+          ARBITRE_SHA256: "158fc62366da34cf3461e2b606ca64026c62bbc1c85b2e4b97d31a64ed9a13e9"
           # gh needs a token for the release download and the attestation lookup.
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          archive="jactionlint_${JACTIONLINT_VERSION}_linux_amd64.tar.gz"
-          gh release download "v${JACTIONLINT_VERSION}" --repo jdx/jactionlint --pattern "$archive"
-          echo "${JACTIONLINT_SHA256}  ${archive}" | sha256sum -c -
-          gh attestation verify "$archive" --repo jdx/jactionlint
-          tar -xzf "$archive" jactionlint
-          ./jactionlint --version
-      - name: Run jactionlint
+          archive="arbitre_${ARBITRE_VERSION}_linux_amd64.tar.gz"
+          gh release download "v${ARBITRE_VERSION}" --repo jdx/arbitre --pattern "$archive"
+          echo "${ARBITRE_SHA256}  ${archive}" | sha256sum -c -
+          gh attestation verify "$archive" --repo jdx/arbitre
+          tar -xzf "$archive" arbitre
+          ./arbitre --version
+      - name: Run arbitre
         # GH_TOKEN turns on the online checks (known-vulnerable action versions, impostor
         # commits). github.token is enough for public reads. An explicit --shellcheck makes a
         # missing shellcheck fail the run, so run: blocks never go silently unlinted.
         env:
           GH_TOKEN: ${{ github.token }}
-        run: ./jactionlint --format github --strict-exit --online --online-token-env GH_TOKEN --shellcheck shellcheck
+        run: ./arbitre --format github --strict-exit --online --online-token-env GH_TOKEN --shellcheck shellcheck

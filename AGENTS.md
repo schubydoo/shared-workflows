@@ -10,12 +10,12 @@ repo. Never commit a secret, a host path, an IP address or a token.
 
 ## Lint
 
-Run jactionlint on every workflow file you change:
+Run arbitre on every workflow file you change:
 
-    uvx jactionlint --strict-exit --shellcheck shellcheck .github/workflows/<file>.yml
+    uvx arbitre --strict-exit --shellcheck shellcheck .github/workflows/<file>.yml
 
 It checks the schema, the expressions and the embedded `run:` scripts, and it does the zizmor
-security audits. Its configuration is `.github/jactionlint.yaml`.
+security audits. Its configuration is `.github/arbitre.yaml`.
 
 Put `shellcheck` on `PATH` first. With `--shellcheck shellcheck`, a missing shellcheck stops
 the run.

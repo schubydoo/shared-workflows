@@ -1,10 +1,10 @@
-# jactionlint configuration.
+# arbitre configuration.
 #
 # The default profile runs the actionlint checks and the zizmor audits. A file named
-# actionlint.yaml would also apply the default profile, but jactionlint prints a note for
+# actionlint.yaml would also apply the default profile, but arbitre prints a note for
 # it, so this file names the profile.
 #
-# jactionlint knows the `job.workflow_ref` and `job.workflow_sha` context properties, so
+# arbitre knows the `job.workflow_ref` and `job.workflow_sha` context properties, so
 # the ignores that actionlint needed for claude-review.yml are gone.
 profile: default
 
@@ -12,7 +12,7 @@ profile: default
 # unreachable-required-check then fails lint when a renamed or removed job would leave a
 # required check pending forever.
 required-checks:
-  - name: jactionlint
+  - name: arbitre
     branches: [main]
   - name: guard self-test
     branches: [main]

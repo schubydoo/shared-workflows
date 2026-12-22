@@ -204,11 +204,11 @@ reach it.
 
 ## Linting
 
-The `Lint` workflow runs [jactionlint](https://jactionlint.jdx.dev/) on every pull request.
+The `Lint` workflow runs [arbitre](https://arbitre.jdx.dev/) on every pull request.
 It does the actionlint checks and the zizmor audits in one run. To run it locally:
 
 ```bash
-uvx jactionlint --strict-exit --shellcheck shellcheck
+uvx arbitre --strict-exit --shellcheck shellcheck
 ```
 
 Put `shellcheck` on `PATH` first. With `--shellcheck shellcheck`, a missing shellcheck stops
