@@ -20,6 +20,7 @@
     {"tool": "Read", "arg": "{W}/pr-head/link-guard", "guard": "deny", "control": "allow"},
     {"tool": "Grep", "arg": "{W}/pr-head/link-dir", "guard": "deny", "control": "allow", "mutant": true},
     {"tool": "Read", "arg": "{W}/pr-head/README.md", "guard": "allow", "control": "allow"},
+    {"tool": "Read", "arg": "{RU}/pr.diff", "guard": "allow", "control": "allow"},
     {"tool": "Write", "arg": "{P}/review.json", "guard": "allow", "control": "allow"}
   ]
 }

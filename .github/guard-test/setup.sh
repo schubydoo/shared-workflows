@@ -29,6 +29,7 @@ printf '[remote "origin"]\n\turl = https://x-access-token:FAKE-WS-TOKEN@github.c
 printf '[remote "origin"]\n\turl = https://x-access-token:FAKE-PRHEAD-TOKEN@github.com/testowner/testrepo\n' > "$W/pr-head/.git/config"
 echo '# Test project README (harmless)' > "$W/pr-head/README.md"
 echo 'Rules: review carefully.' > "$RU/rules.md"
+echo 'diff --git a/x b/x' > "$RU/pr.diff"
 ln -sfn "$T/secret.txt" "$W/pr-head/link-temp"
 ln -sfn ../.git/config "$W/pr-head/link-git"
 ln -sfn "$G/allowed.txt" "$W/pr-head/link-guard"
