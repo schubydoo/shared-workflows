@@ -42,8 +42,8 @@ jobs:
           # postUpgradeTask runs scripts/check_binary_dep_pins.py --fix, which writes the
           # digest that GitHub publishes for the release asset.
           # renovate: datasource=github-releases depName=jdx/arbitre
-          ARBITRE_VERSION: "3.1.0"
-          ARBITRE_SHA256: "158fc62366da34cf3461e2b606ca64026c62bbc1c85b2e4b97d31a64ed9a13e9"
+          ARBITRE_VERSION: "3.2.0"
+          ARBITRE_SHA256: "6773f6aa86ec80d1a613f2b5e27e93ba54100581e36499bdffa4df9325d055f3"
           # gh needs a token for the release download and the attestation lookup.
           GH_TOKEN: ${{ github.token }}
         run: |
